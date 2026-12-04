@@ -16,5 +16,6 @@ instance/
 htmlcov/
 .vscode/
 .idea/
+.vercel/
 .DS_Store
 Thumbs.db

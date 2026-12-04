@@ -58,6 +58,10 @@ run.py               # entry point
 
 On first run, the app creates the SQLite database in `instance/voting.db` and seeds a default admin user if none exists.
 
+## Vercel demo deployment
+
+Vercel can run the Flask app through `wsgi.py`. For a quick presentation deployment without a database service, the app uses `/tmp/voting.db`; that storage is temporary and isolated to a serverless instance. Elections, accounts, and votes may be lost or inconsistent between requests. Configure a persistent PostgreSQL `DATABASE_URL` in Vercel before using this for anything beyond a demo. Set `SECRET_KEY` and `DEFAULT_ADMIN_PASSWORD` as Vercel environment variables as well.
+
 ## Default admin (development)
 Configured via `config.py` / environment variables:
 - **Username:** `admin` (or `DEFAULT_ADMIN_USERNAME`)
