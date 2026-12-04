@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Elections - Online Voting System{% endblock %}
+{% block content %}
+<div class="row-between" style="margin-bottom:24px;">
+  <div>
+    <span class="badge badge-pink"><i></i> Active &amp; available</span>
+    <h1 class="page-title" style="margin-top:14px;">Elections</h1>
+    <p class="page-subtitle">Explore elections you are eligible to participate in. Open an election to view candidates, cast your vote, or check results.</p>
+  </div>
+</div>
+
+{% if elections %}
+<div class="card-grid">
+  {% for e in elections %}
+  <article class="section-card" style="display:flex;flex-direction:column;min-height:320px;position:relative;overflow:hidden;">
+    <div class="row-between" style="margin-bottom:14px;align-items:center;">
+      {% if e.status == 'open' %}
+        <span class="status-pill status-open"><i style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></i> Open</span>
+      {% elif e.status == 'closed' %}
+        <span class="status-pill status-closed"><i style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></i> Closed</span>
+      {% else %}
+        <span class="status-pill status-draft"><i style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></i> Draft</span>
+      {% endif %}
+      {% if voted_map.get(e.id) %}
+        <span class="status-pill status-voted">Voted</span>
+      {% endif %}
+    </div>
+
+    <h2 style="margin:0 0 8px;font-family:var(--display);font-size:34px;font-weight:400;line-height:.95;text-transform:uppercase;">{{ e.title }}</h2>
+    {% if e.description %}
+      <p class="muted" style="margin:0 0 16px;font-size:10px;line-height:1.6;">{{ e.description|truncate(140) }}</p>
+    {% else %}
+      <p class="muted" style="margin:0 0 16px;font-size:10px;line-height:1.6;">No description provided.</p>
+    {% endif %}
+
+    <ul class="meta-list" style="margin-top:auto;">
+      <li><strong>Candidates:</strong> {{ e.candidates|length }}</li>
+      <li><strong>Total votes:</strong> {{ e.votes|length }}</li>
+      {% if e.start_at %}<li><strong>Starts:</strong> {{ e.start_at.strftime('%Y-%m-%d %H:%M') }} UTC</li>{% endif %}
+      {% if e.end_at %}<li><strong>Ends:</strong> {{ e.end_at.strftime('%Y-%m-%d %H:%M') }} UTC</li>{% endif %}
+    </ul>
+
+    <div class="actions" style="margin-top:18px;">
+      <a class="button button-primary button-sm" href="{{ url_for('elections.detail', election_id=e.id) }}">{% if e.status == 'open' and not voted_map.get(e.id) %}View ballot{% else %}View{% endif %}</a>
+      {% if e.status == 'closed' or current_user.is_admin %}
+      <a class="button button-ghost button-sm" href="{{ url_for('elections.results', election_id=e.id) }}">Results</a>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">No elections available at the moment.</div>
+{% endif %}
+{% endblock %}

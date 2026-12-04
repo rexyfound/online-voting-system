@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found{% endblock %}
+{% block content %}
+<div class="confirmation-main" style="min-height:auto;padding:40px 0;">
+  <span class="badge badge-neutral"><i></i> Error 404</span>
+  <h1 style="font-size:clamp(52px,7vw,86px);">PAGE NOT<br><span>FOUND.</span></h1>
+  <p class="muted">The page you requested could not be found.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}" style="margin-top:20px;text-decoration:none;">Go home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Home - Online Voting System{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block page_container %}
+<div class="landing">
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="app-container" style="padding-bottom:0;padding-top:16px;">
+          <div class="flash-stack" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endwith %}
+    <section class="cinematic-hero scene-section">
+      <div class="hero-far-layer"></div>
+      <div class="hero-grain"></div>
+      <div class="hero-mid-layer">
+        <div class="sunset-orb"></div>
+        <div class="hero-lines"></div>
+      </div>
+      <div class="crowd-silhouette hero-foreground-layer" aria-hidden="true">
+        {% for _ in range(22) %}<i></i>{% endfor %}
+      </div>
+      <div class="hero-content">
+        <span class="badge badge-teal"><i></i> Secure online elections</span>
+        <h1>YOUR VOTE.<span>YOUR VOICE.</span></h1>
+        <p>A secure, transparent way to participate in elections. Register, verify your account, cast one vote per election, and view results when published.</p>
+        <div class="hero-actions">
+          {% if current_user.is_authenticated %}
+            <a class="button button-primary" href="{{ url_for('elections.list_elections') }}">View elections <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+            {% if current_user.is_admin %}
+              <a class="button button-ghost" href="{{ url_for('admin.dashboard') }}">Admin dashboard</a>
+            {% endif %}
+          {% else %}
+            <a class="button button-primary" href="{{ url_for('auth.register') }}">Get started <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+            <a class="button button-ghost" href="{{ url_for('auth.login') }}">Sign in</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="countdown">
+        <span>Trusted voting platform</span>
+        <strong><b>1</b> person <b>1</b> vote</strong>
+      </div>
+      <a class="scroll-cue" href="#how"><span>Scroll to explore</span><i></i></a>
+    </section>
+
+    <section class="steps-section scene-section" id="how">
+      <div class="section-kicker" data-reveal>
+        <div>
+          <span>01 / HOW IT WORKS</span>
+          <h2 class="page-title" style="font-size:clamp(46px,6vw,72px);margin-top:12px;">FOUR STEPS.<br>ONE CHOICE.</h2>
+        </div>
+        <p>Secure voting, made clear.</p>
+      </div>
+      <div class="steps-stack">
+        {% set steps = [
+          ('01', 'Create your account', 'Register or sign in with your credentials to access eligible elections.'),
+          ('02', 'Choose an election', 'Open an active election and review the candidates and details.'),
+          ('03', 'Cast your vote', 'Select one candidate and submit your ballot. Each voter can vote once per election.'),
+          ('04', 'View results', 'See published results when available, with totals and percentages.')
+        ] %}
+        {% for number, title, text in steps %}
+        <article class="step-frame revealed story-active" data-reveal>
+          <span class="step-number">{{ number }}</span>
+          <div>
+            <h2>{{ title }}</h2>
+            <p>{{ text }}</p>
+          </div>
+          <span class="step-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="security-section scene-section" id="security">
+      <div class="security-visual" data-reveal>
+        <div class="shield-rings"><i></i><i></i><i></i><span>
+          <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4Z"/></svg>
+        </span></div>
+        <span class="badge badge-teal"><i></i> Verified &amp; auditable</span>
+      </div>
+      <div class="security-copy" data-reveal>
+        <span>02 / SECURITY &amp; TRUST</span>
+        <h2>BUILT FOR TRUST. DESIGNED FOR PRIVACY.</h2>
+        <p>This educational system enforces role-based access, server-side validation, and one-vote-per-user-per-election integrity rules backed by the database.</p>
+        <div class="trust-features">
+          <article><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 1 1 8 0v2"/></svg><div><h3>Protected access</h3><p>Authentication, CSRF protection, and role checks guard sensitive actions.</p></div></article>
+          <article><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg><div><h3>One person, one vote</h3><p>Each account can cast only one ballot per election.</p></div></article>
+          <article><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><div><h3>Clear results</h3><p>Vote counts and percentages are shown according to election visibility rules.</p></div></article>
+        </div>
+        <div class="trust-badges"><span>CSRF</span><span>ROLES</span><span>INTEGRITY</span><span>RESULTS</span></div>
+      </div>
+    </section>
+
+    <section class="final-cta scene-section">
+      <div class="cta-noise"></div>
+      <div data-reveal>
+        <span>YOUR CHOICE MATTERS</span>
+        <h2>READY TO VOTE?</h2>
+        <p>Secure. Simple. Transparent.</p>
+      </div>
+      {% if current_user.is_authenticated %}
+        <a class="button button-light" href="{{ url_for('elections.list_elections') }}">Open elections <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      {% else %}
+        <a class="button button-light" href="{{ url_for('auth.login') }}">Start voting <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}

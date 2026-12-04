@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Register - Online Voting System{% endblock %}
+{% block page_container %}
+<div class="flow-page auth-page">
+  <main class="auth-layout">
+    <section class="auth-context">
+      <span class="badge badge-pink"><i></i> New voter account</span>
+      <h1>CREATE YOUR<br><span>ACCOUNT.</span></h1>
+      <p>Register to participate in open elections. Your account lets you cast one vote per election and track your participation.</p>
+      <div class="auth-art" aria-hidden="true">
+        <div class="identity-orb" style="color: var(--teal); border-color: rgba(45,212,191,.35); box-shadow: 0 0 0 35px rgba(45,212,191,.025), 0 0 80px rgba(45,212,191,.12); background: radial-gradient(circle, rgba(45,212,191,.19), rgba(45,212,191,.02));">
+          <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+        </div>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4Z"/></svg> One account per voter</span>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <span class="form-kicker">Registration</span>
+      <h2>Create account</h2>
+      <p>Fill in your details below. Use a valid email and a password with at least 6 characters.</p>
+
+      <form method="post" novalidate class="form-grid">
+        {{ form.hidden_tag() }}
+        <div>
+          <label class="field-label" for="{{ form.username.id }}">{{ form.username.label.text }}</label>
+          <div class="flow-input {% if form.username.errors %}error{% endif %}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+            {{ form.username(autocomplete="username") }}
+          </div>
+          {% for err in form.username.errors %}<p class="form-error" role="alert">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="field-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>
+          <div class="flow-input {% if form.email.errors %}error{% endif %}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+            {{ form.email(autocomplete="email") }}
+          </div>
+          {% for err in form.email.errors %}<p class="form-error" role="alert">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="field-label" for="{{ form.password.id }}">{{ form.password.label.text }}</label>
+          <div class="flow-input {% if form.password.errors %}error{% endif %}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 1 1 8 0v2"/></svg>
+            {{ form.password(autocomplete="new-password") }}
+          </div>
+          <div class="form-text">Use at least 6 characters.</div>
+          {% for err in form.password.errors %}<p class="form-error" role="alert">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="field-label" for="{{ form.confirm_password.id }}">{{ form.confirm_password.label.text }}</label>
+          <div class="flow-input {% if form.confirm_password.errors %}error{% endif %}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+            {{ form.confirm_password(autocomplete="new-password") }}
+          </div>
+          {% for err in form.confirm_password.errors %}<p class="form-error" role="alert">{{ err }}</p>{% endfor %}
+        </div>
+
+        <button type="submit" class="button button-primary full-button">{{ form.submit.label.text }} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+      </form>
+
+      <p class="auth-links">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+      <div class="form-trust"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4Z"/></svg> Your information is used only for this educational voting system.</div>
+    </section>
+  </main>
+</div>
+{% endblock %}

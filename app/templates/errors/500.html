@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error{% endblock %}
+{% block content %}
+<div class="confirmation-main" style="min-height:auto;padding:40px 0;">
+  <span class="badge badge-neutral"><i></i> Error 500</span>
+  <h1 style="font-size:clamp(52px,7vw,86px);">SERVER<br><span>ERROR.</span></h1>
+  <p class="muted">Something went wrong on our side. Please try again later.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}" style="margin-top:20px;text-decoration:none;">Go home</a>
+</div>
+{% endblock %}

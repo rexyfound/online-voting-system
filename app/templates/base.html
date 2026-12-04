@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Online Voting System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="app-shell">
+  <header class="site-nav" id="site-nav">
+    <a class="logo" href="{{ url_for('index') }}" aria-label="Online Voting System home">
+      <span class="logo-mark" aria-hidden="true"><i></i><b></b></span>
+      <span>MYCIVICVOICE</span>
+    </a>
+
+    <nav class="desktop-links" aria-label="Main navigation">
+      <a href="{{ url_for('index') }}">Home</a>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('elections.list_elections') }}">Elections</a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+      {% endif %}
+      {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+      {% if current_user.is_authenticated %}
+        <span class="nav-user">Signed in as <strong>{{ current_user.username }}</strong>{% if current_user.is_admin %} (admin){% endif %}</span>
+        <a class="button button-ghost" href="{{ url_for('auth.logout') }}">Logout</a>
+      {% else %}
+        <a class="button button-ghost" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="button button-primary" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </div>
+
+    <button class="mobile-menu-button" type="button" id="mobile-menu-open" aria-label="Open menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="scroll-progress" aria-hidden="true"><i id="scroll-progress-bar" style="transform:scaleX(0)"></i></div>
+  </header>
+
+  <div class="mobile-overlay" id="mobile-overlay" aria-hidden="true">
+    <div class="overlay-top">
+      <a class="logo" href="{{ url_for('index') }}">
+        <span class="logo-mark" aria-hidden="true"><i></i><b></b></span>
+        <span>MYCIVICVOICE</span>
+      </a>
+      <button type="button" id="mobile-menu-close" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Mobile navigation">
+      <a href="{{ url_for('index') }}"><span>01</span>Home <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('elections.list_elections') }}"><span>02</span>Elections <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.dashboard') }}"><span>03</span>Admin <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      {% endif %}
+      {% endif %}
+    </nav>
+    <div class="overlay-actions">
+      {% if current_user.is_authenticated %}
+        <a class="button button-ghost" href="{{ url_for('auth.logout') }}">Logout</a>
+        <a class="button button-primary" href="{{ url_for('elections.list_elections') }}">Elections</a>
+      {% else %}
+        <a class="button button-ghost" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="button button-primary" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <main class="app-main">
+    {% block page_container %}
+    <div class="app-container {% block container_class %}{% endblock %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:0;padding-top:0;max-width:1160px;margin:0 auto;width:calc(100% - 48px);">
+      <span>&copy; {{ current_year|default(2026) }} Online Voting System (Educational Project)</span>
+      <div>
+        <a href="{{ url_for('index') }}">Home</a>
+        {% if current_user.is_authenticated %}<a href="{{ url_for('elections.list_elections') }}">Elections</a>{% endif %}
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

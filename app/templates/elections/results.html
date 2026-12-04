@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Results - {{ election.title }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:18px;">
+  <a href="{{ url_for('elections.detail', election_id=election.id) }}" class="button button-ghost button-sm" style="text-decoration:none;">&larr; Back to election</a>
+</div>
+
+<div class="results-header" style="margin-bottom:28px;align-items:flex-start;">
+  <div>
+    <span>RESULTS</span>
+    <h2 style="margin:10px 0 8px;font-family:var(--display);font-size:clamp(42px,6vw,72px);font-weight:400;line-height:.92;text-transform:uppercase;">{{ election.title }}</h2>
+    <p class="muted" style="margin:0;font-size:10px;">Status: <strong style="color:#fff;">{{ election.status|capitalize }}</strong> &middot; Total votes: <strong style="color:#fff;">{{ total_votes }}</strong></p>
+  </div>
+  <span class="badge {% if election.status == 'open' %}badge-teal{% elif election.status == 'closed' %}badge-neutral{% else %}badge-pink{% endif %}"><i></i> {{ election.status|capitalize }}</span>
+</div>
+
+{% if results %}
+<section class="section-card">
+  <div class="result-bars" style="display:grid;gap:18px;">
+    {% for row in results %}
+    <div class="result-row">
+      <div>
+        <span>{{ '%02d'|format(loop.index) }}</span>
+        <strong>{{ row.candidate.name }}</strong>
+        <b>{{ '%.1f'|format(row.percent) }}%</b>
+      </div>
+      <i><b style="width: {{ row.percent }}%; background: {{ ['var(--pink)','var(--teal)','var(--orange)','#8b7cff','#ffd166'][loop.index0 % 5] }};"></b></i>
+      <div class="muted small" style="margin-top:6px;">{{ row.count }} vote{% if row.count != 1 %}s{% endif %}{% if row.candidate.description %} &middot; {{ row.candidate.description|truncate(90) }}{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if total_votes == 0 %}
+  <p class="muted" style="margin:18px 0 0;font-size:10px;">No votes have been cast yet.</p>
+  {% endif %}
+
+  <div class="table-wrap" style="margin-top:24px;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Votes</th>
+          <th>Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in results %}
+        <tr>
+          <td>
+            <div style="font-weight:600;">{{ row.candidate.name }}</div>
+            {% if row.candidate.description %}<div class="muted small">{{ row.candidate.description|truncate(100) }}</div>{% endif %}
+          </td>
+          <td>{{ row.count }}</td>
+          <td>{{ '%.1f'|format(row.percent) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="empty-state">No candidates/results to display.</div>
+{% endif %}
+{% endblock %}

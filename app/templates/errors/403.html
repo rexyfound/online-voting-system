@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden{% endblock %}
+{% block content %}
+<div class="confirmation-main" style="min-height:auto;padding:40px 0;">
+  <span class="badge badge-pink"><i></i> Error 403</span>
+  <h1 style="font-size:clamp(52px,7vw,86px);">ACCESS<br><span>DENIED.</span></h1>
+  <p class="muted">You do not have permission to access this page.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}" style="margin-top:20px;text-decoration:none;">Go home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ election.title }} - Election{% endblock %}
+{% block content %}
+<div style="margin-bottom:18px;">
+  <a href="{{ url_for('elections.list_elections') }}" class="button button-ghost button-sm" style="text-decoration:none;">&larr; Back to elections</a>
+</div>
+
+<div class="row-between" style="margin-bottom:20px;">
+  <div>
+    <div class="actions" style="margin-bottom:10px;">
+      {% if election.status == 'open' %}
+        <span class="status-pill status-open"><i style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></i> Open</span>
+      {% elif election.status == 'closed' %}
+        <span class="status-pill status-closed"><i style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></i> Closed</span>
+      {% else %}
+        <span class="status-pill status-draft"><i style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></i> Draft</span>
+      {% endif %}
+      {% if user_vote %}<span class="status-pill status-voted">You have voted</span>{% endif %}
+    </div>
+    <h1 class="page-title" style="margin-top:0;">{{ election.title }}</h1>
+    {% if election.description %}<p class="page-subtitle" style="margin-bottom:10px;">{{ election.description }}</p>{% endif %}
+    <ul class="meta-list" style="margin-bottom:0;">
+      {% if election.start_at %}<li><strong>Starts:</strong> {{ election.start_at.strftime('%Y-%m-%d %H:%M') }} UTC</li>{% endif %}
+      {% if election.end_at %}<li><strong>Ends:</strong> {{ election.end_at.strftime('%Y-%m-%d %H:%M') }} UTC</li>{% endif %}
+      {% if not election.start_at and not election.end_at %}<li>No scheduled start/end time.</li>{% endif %}
+    </ul>
+  </div>
+  <div class="actions">
+    {% if can_view %}
+    <a class="button button-ghost" href="{{ url_for('elections.results', election_id=election.id) }}">View results</a>
+    {% endif %}
+    {% if current_user.is_admin %}
+    <a class="button button-ghost" href="{{ url_for('admin.manage_candidates', election_id=election.id) }}">Manage candidates</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if not election.candidates %}
+  <div class="flash flash-warning">No candidates have been added to this election yet.</div>
+
+{% elif user_vote %}
+  <section class="confirmation-main" style="min-height:auto;width:100%;max-width:760px;margin:10px auto 0;padding:30px 0 10px;">
+    <div class="success-rings" style="width:150px;height:150px;margin-bottom:18px;">
+      <i style="width:150px;height:150px;"></i><i style="width:118px;height:118px;"></i><i style="width:88px;height:88px;"></i>
+      <span style="width:64px;height:64px;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg></span>
+    </div>
+    <span class="badge badge-teal"><i></i> Submission recorded</span>
+    <h1 style="font-size:clamp(46px,6vw,72px);">YOUR VOTE<br><span>HAS BEEN COUNTED.</span></h1>
+    <p>You voted for <strong>{{ user_vote.candidate.name }}</strong> on {{ user_vote.cast_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC.</p>
+  </section>
+
+  <div class="section-card" style="margin-top:24px;">
+    <div class="row-between" style="margin-bottom:14px;align-items:center;">
+      <h2 style="margin:0;font-family:var(--display);font-size:30px;font-weight:400;text-transform:uppercase;">Candidates</h2>
+      <span class="muted small">Your selection is highlighted</span>
+    </div>
+    <ul class="candidate-list">
+      {% for c in election.candidates %}
+      <li class="candidate-row {% if c.id == user_vote.candidate_id %}your-choice{% endif %}">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+          <div>
+            <div style="font-weight:700;font-size:12px;">{{ c.name }}</div>
+            {% if c.description %}<div class="muted" style="font-size:10px;margin-top:4px;line-height:1.5;">{{ c.description }}</div>{% endif %}
+          </div>
+          {% if c.id == user_vote.candidate_id %}<span class="status-pill status-voted">Your choice</span>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+{% elif election.is_open_now() %}
+  <section class="section-card" style="background:
+    radial-gradient(circle at 8% 8%, rgba(255,61,129,.08), transparent 25rem), #15151f;">
+    <div class="ballot-heading" style="text-align:left;margin-bottom:22px;">
+      <span class="badge badge-pink"><i></i> Ballot open</span>
+      <h2 style="margin:16px 0 8px;font-family:var(--display);font-size:clamp(42px,5vw,64px);font-weight:400;line-height:.92;text-transform:uppercase;">CHOOSE ONE CANDIDATE.</h2>
+      <p class="muted" style="margin:0;font-size:10px;max-width:680px;">Select one candidate below. You can vote only once in this election and your choice cannot be changed after submission.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('elections.vote', election_id=election.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+        {% for c in election.candidates %}
+        <label class="candidate-card" for="candidate{{ c.id }}" style="min-height:0;cursor:pointer;">
+          <span class="candidate-radio" aria-hidden="true"><i></i></span>
+          <input class="vote-radio-input" type="radio" name="candidate_id" id="candidate{{ c.id }}" value="{{ c.id }}" required style="position:absolute;opacity:0;pointer-events:none;">
+          <span class="candidate-avatar" style="--candidate: {{ ['#ff3d81','#2dd4bf','#ff8a3d','#8b7cff','#ffd166'][loop.index0 % 5] }};"><b>{{ c.name[:2]|upper }}</b></span>
+          <span class="candidate-party">Candidate {{ loop.index }}</span>
+          <strong style="font-size:24px;">{{ c.name }}</strong>
+          {% if c.description %}
+          <span class="candidate-policies" style="margin-top:12px;"><i style="align-items:flex-start;line-height:1.5;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg> {{ c.description }}</i></span>
+          {% else %}
+          <span class="candidate-policies" style="margin-top:12px;"><i style="align-items:flex-start;line-height:1.5;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg> No additional description provided.</i></span>
+          {% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <div class="ballot-actions">
+        <span class="muted small" style="display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 1 1 8 0v2"/></svg> Review your choice before submitting.</span>
+        <button type="submit" class="button button-primary" onclick="return confirm('Submit your vote? This cannot be changed.');">Cast my vote <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+      </div>
+    </form>
+  </section>
+
+{% else %}
+  <div class="flash flash-info" style="margin-bottom:18px;">
+    {% if election.status == 'draft' %}
+      This election is in draft and not yet open.
+    {% elif election.status == 'closed' %}
+      This election is closed. Voting is no longer available.
+    {% else %}
+      This election is not currently open for voting (check the scheduled time window).
+    {% endif %}
+  </div>
+  <div class="section-card">
+    <h2 style="margin:0 0 14px;font-family:var(--display);font-size:30px;font-weight:400;text-transform:uppercase;">Candidates</h2>
+    <ul class="candidate-list">
+      {% for c in election.candidates %}
+      <li class="candidate-row">
+        <div style="font-weight:700;font-size:12px;">{{ c.name }}</div>
+        {% if c.description %}<div class="muted" style="font-size:10px;margin-top:4px;line-height:1.5;">{{ c.description }}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function(){
+    var cards = document.querySelectorAll('label.candidate-card');
+    if (!cards.length) return;
+    function sync(){
+      cards.forEach(function(card){
+        var input = card.querySelector('input[type="radio"]');
+        var selected = input && input.checked;
+        card.classList.toggle('selected', !!selected);
+        var dot = card.querySelector('.candidate-radio i');
+        if (dot) dot.style.display = selected ? 'block' : 'none';
+      });
+    }
+    cards.forEach(function(card){
+      var input = card.querySelector('input[type="radio"]');
+      if (!input) return;
+      input.addEventListener('change', sync);
+      card.addEventListener('click', function(){ /* label click handles radio */ setTimeout(sync, 0); });
+    });
+    sync();
+  })();
+</script>
+{% endblock %}
